@@ -104,6 +104,10 @@
     <div class="stat-box"><div class="num" id="statWrong">0</div><div class="label">错题</div></div>
   </div>
   <div id="view-practice">
+    <div class="btn-row" style="margin:0 0 12px;justify-content:flex-end">
+      <button class="btn btn-pink" id="redoWrongTopBtn">📕 只做错题</button>
+      <button class="btn btn-ghost" id="resetAllBtn">↻ 清零重做</button>
+    </div>
     <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
     <div class="card" id="questionCard"></div>
   </div>
@@ -408,8 +412,8 @@ const QUESTIONS = [
   { id: "u3-8", unit: "Unit 3", type: "single",
     q: `In the case of cold _________ in the uterus and causing blood stasis, both the root (cold) and the manifestation (blood stasis) are excess conditions.`,
     options: [`having congealed`, `congealing`, `being congealed`, `congealed`],
-    answer: 3,
-    explain: `cold congealed in the uterus 即“寒凝胞宫”，过去分词作定语。` },
+    answer: 0,
+    explain: `having congealed 是完成式动名词，表示寒邪已经凝结于胞宫；本题正确答案为 A。` },
 
   { id: "u3-9", unit: "Unit 3", type: "single",
     q: `In my experience, the _________ of the correct treatment principle in deciding whether to tonify the body's qi or eliminate pathogenic factors is absolutely crucial to the success of the treatment.`,
@@ -456,8 +460,8 @@ const QUESTIONS = [
   { id: "u3-16", unit: "Unit 3", type: "single",
     q: `The clinical manifestations reflect spleen-yang deficiency causing ______ of phlegm in the lungs.`,
     options: [`retention`, `accumulation`, `stagnation`, `secretion`],
-    answer: 1,
-    explain: `accumulation of phlegm 即“痰积”。` },
+    answer: 0,
+    explain: `retention of phlegm 意为“痰液潴留”；本题正确答案为 A。` },
 
   { id: "u3-17", unit: "Unit 3", type: "single",
     q: `In the case of a chronic slight dry cough, the symptom is not serious enough to ______ treating the manifestation directly.`,
@@ -1107,12 +1111,7 @@ function renderWrongBook() {
       </div>`;
     }).join("")}`;
 
-  $("#redoWrongBtn").addEventListener("click", () => {
-    state.mode = "wrong";
-    state.currentIndex = 0;
-    saveState();
-    renderAll();
-  });
+  $("#redoWrongBtn").addEventListener("click", startWrongOnly);
 }
 
 /* ============================================================
@@ -1137,6 +1136,31 @@ function renderMemorize() {
 /* ============================================================
    模式切换 & 总渲染
    ============================================================ */
+function resetAllQuestions() {
+  if (!confirm("确定清空本次所有答题记录和错题，重新开始吗？")) return;
+  state.answers = {};
+  state.wrongIds = [];
+  state.currentIndex = 0;
+  state.mode = "practice";
+  state.randomOrder = [];
+  state.randomMaps = {};
+  saveState();
+  renderAll();
+}
+
+function startWrongOnly() {
+  if (!state.wrongIds.length) {
+    alert("目前没有错题，继续完成练习吧！");
+    return;
+  }
+  // 清除错题原有作答记录，使错题可以重新选择答案
+  state.wrongIds.forEach(id => { delete state.answers[id]; });
+  state.mode = "wrong";
+  state.currentIndex = 0;
+  saveState();
+  renderAll();
+}
+
 function switchMode(mode) {
   state.mode = mode;
   state.currentIndex = 0;
@@ -1185,6 +1209,11 @@ $$("#navTabs .nav-tab").forEach(tab => {
     }
   });
 });
+
+const resetAllBtn = $("#resetAllBtn");
+if (resetAllBtn) resetAllBtn.addEventListener("click", resetAllQuestions);
+const redoWrongTopBtn = $("#redoWrongTopBtn");
+if (redoWrongTopBtn) redoWrongTopBtn.addEventListener("click", startWrongOnly);
 
 renderAll();
 </script>
